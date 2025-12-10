@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Christmas Money Generator 🎄💸</title>
+  <style>
+    body{
+      margin:0; font-family:Inter,system-ui,Segoe UI,Arial;
+      background:linear-gradient(180deg,#071029 0%, #081426 100%);
+      color:#e6eef3; display:flex; align-items:center; justify-content:center;
+      min-height:100vh; padding:40px;
+    }
+    .card{
+      width:100%; max-width:900px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:16px; padding:28px; box-shadow:0 10px 30px rgba(2,6,23,0.7);
+      border:1px solid rgba(255,255,255,0.03);
+    }
+    h1{ margin:0 0 8px; font-size:22px;}
+    p.lead{ margin:0 0 18px; color:#9aa8b2 }
+    .controls{ display:flex; gap:12px; flex-wrap:wrap; align-items:center }
+    select, button{ padding:10px 14px; border-radius:10px; border:0; font-size:15px; cursor:pointer }
+    button.primary{ background:#10b981; color:#052018; font-weight:700 }
+    button.ghost{ background:transparent; color:#9aa8b2; border:1px solid rgba(255,255,255,0.03) }
+    .row{ display:flex; gap:18px; margin-top:18px; flex-wrap:wrap; align-items:flex-start; }
+    .left{ flex:1; min-width:260px }
+    .right{ width:320px; min-width:260px }
+    .display{
+      background:linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.01));
+      padding:18px; border-radius:12px; text-align:center; font-size:36px; font-weight:700;
+      color:#dff7ea;
+      min-height:96px; display:flex; align-items:center; justify-content:center;
+    }
+    #wheel {
+      width:300px; height:300px; border-radius:50%; margin:auto; display:flex; align-items:center; justify-content:center;
+      font-weight:700; font-size:20px; position:relative; overflow:hidden; border:8px solid rgba(255,255,255,0.03);
+      transition: transform 4s cubic-bezier(.17,.67,.45,1.32);
+    }
+    #wheel .center {
+      width:140px; height:140px; border-radius:50%; background:rgba(255,255,255,0.9); display:flex; align-items:center; justify-content:center;
+      flex-direction:column; font-size:18px;
+    }
+    .note{ color:#9aa8b2; font-size:13px; margin-top:10px; text-align:center }
+    footer{ margin-top:18px; color:#9aa8b2; font-size:13px; text-align:center }
+    @media (max-width:780px){
+      .row{ flex-direction:column }
+      .right{ width:100% }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🎄 Christmas Money Generator</h1>
+    <p class="lead">Spin the wheel or generate your Christmas gift!</p>
+
+    <div class="controls">
+      <label>
+        Visual:&nbsp;
+        <select id="visual">
+          <option value="text">Text</option>
+          <option value="wheel">Wheel</option>
+        </select>
+      </label>
+
+      <button class="primary" id="generateBtn">Generate</button>
+      <button class="ghost" id="spinBtn">Spin Wheel</button>
+      <button class="ghost" id="resetBtn">Reset</button>
+    </div>
+
+    <div class="row">
+      <div class="left">
+        <div class="display" id="result">₱—</div>
+        <div class="note">Open this file in a browser to run.</div>
+      </div>
+      <div class="right">
+        <div id="wheel" aria-hidden="true">
+          <div class="center" id="wheelCenter">🎄<div style="font-size:12px;margin-top:6px" id="wheelLabel">Spin me</div></div>
+        </div>
+      </div>
+    </div>
+    <footer>Made with 🎅 — local, client-side only.</footer>
+  </div>
+
+  <script>
+    const resultEl = document.getElementById('result');
+    const visualEl = document.getElementById('visual');
+    const generateBtn = document.getElementById('generateBtn');
+    const spinBtn = document.getElementById('spinBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const wheel = document.getElementById('wheel');
+    const wheelLabel = document.getElementById('wheelLabel');
+
+    // Fixed options: 200(1), 100(1), 50(2), 20(3)
+    const wheelSlices = [
+      {amount:200, color:'#ff4d4d'},
+      {amount:100, color:'#ff704d'},
+      {amount:50, color:'#ffd699'},
+      {amount:50, color:'#ffd699'},
+      {amount:20, color:'#ffeb3b'},
+      {amount:20, color:'#ffeb3b'},
+      {amount:20, color:'#ffeb3b'}
+    ];
+
+    // Create visual slices
+    function renderWheel(){
+      const numSlices = wheelSlices.length;
+      let html='';
+      for(let i=0;i<numSlices;i++){
+        const slice=wheelSlices[i];
+        const rotation = (360/numSlices)*i;
+        const degree = 360/numSlices;
+        html+=`<div style="
+          position:absolute;
+          width:50%;
+          height:100%;
+          background:${slice.color};
+          transform-origin:100% 50%;
+          transform: rotate(${rotation}deg) skewY(-${90-degree}deg);
+        "></div>`;
+      }
+      wheel.innerHTML = html + `<div class="center" id="wheelCenter">🎄<div id="wheelLabel" style="font-size:12px;margin-top:6px">Spin me</div></div>`;
+    }
+    renderWheel();
+
+    function pickRandomSlice(){ return wheelSlices[Math.floor(Math.random()*wheelSlices.length)]; }
+
+    function updateVisual() {
+      if (visualEl.value === 'wheel') wheel.style.display='flex';
+      else wheel.style.display='none';
+    }
+    visualEl.addEventListener('change', updateVisual);
+    updateVisual();
+
+    generateBtn.addEventListener('click', ()=>{
+      const slice = pickRandomSlice();
+      resultEl.textContent='₱'+slice.amount;
+    });
+
+    spinBtn.addEventListener('click', ()=>{
+      const slice = pickRandomSlice();
+      resultEl.textContent='—';
+      wheelLabel.textContent='Spinning...';
+
+      const randomAngle=Math.floor(Math.random()*360);
+      const fullTurns=360*(3+Math.floor(Math.random()*3));
+      const finalAngle=fullTurns+randomAngle;
+
+      wheel.style.transition='transform 4s cubic-bezier(.17,.67,.45,1.32)';
+      wheel.style.transform='rotate('+finalAngle+'deg)';
+
+      setTimeout(()=>{
+        wheel.style.transition='none';
+        wheel.style.transform='rotate('+(finalAngle%360)+'deg)';
+        resultEl.textContent='₱'+slice.amount;
+        wheelLabel.textContent='₱'+slice.amount;
+      },4100);
+    });
+
+    resetBtn.addEventListener('click', ()=>{
+      resultEl.textContent='₱—';
+      wheel.style.transform='rotate(0deg)';
+      wheelLabel.textContent='Spin me';
+    });
+  </script>
+</body>
+</html>
